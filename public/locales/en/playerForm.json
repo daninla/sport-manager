@@ -1,5 +1,6 @@
 {
   "addNewPlayer": "Add new player",
+  "updatePlayer": "Update player",
   "steps": ["Personal data", "Game data"],
   "email": "Email",
   "city": "City, Country",

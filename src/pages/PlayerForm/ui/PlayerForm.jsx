@@ -26,8 +26,8 @@ import {
 } from '@/entities/player';
 import { playerFormSchema } from '../model/validationSchemas';
 
-import GameData from './steps/GameData';
-import PersonalData from './steps/PersonalData';
+import { GameDataStep } from '@/widgets/GameDataStep';
+import { PersonalDataStep } from '@/widgets/PersonalDataStep';
 
 function PlayerForm() {
   const navigate = useNavigate();
@@ -116,7 +116,7 @@ function PlayerForm() {
           </Stepper>
           <Stack>
             {activeStep === 0 ? (
-              <PersonalData
+              <PersonalDataStep
                 values={values}
                 handleChange={handleChange}
                 handleBlur={handleBlur}
@@ -127,7 +127,7 @@ function PlayerForm() {
                 setFieldTouched={setFieldTouched}
               />
             ) : (
-              <GameData
+              <GameDataStep
                 values={values}
                 handleChange={handleChange}
                 handleBlur={handleBlur}
@@ -223,7 +223,7 @@ function PlayerForm() {
         sx={{ fontSize: '2em', marginBottom: '0.5em' }}
         align="center"
       >
-        {t('addNewPlayer')}
+        {id ? t('updatePlayer') : t('addNewPlayer')}
       </Typography>
       <Formik
         initialValues={fetchedPlayer ?? EMPTY_PLAYER}

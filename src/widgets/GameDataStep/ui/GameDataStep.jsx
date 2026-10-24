@@ -1,4 +1,4 @@
-import { Stack, TextField } from '@mui/material';
+import { Stack, TextareaAutosize, TextField } from '@mui/material';
 
 function GameData({ values, handleChange, handleBlur, errors, touched, t }) {
   return (
@@ -43,6 +43,8 @@ function GameData({ values, handleChange, handleBlur, errors, touched, t }) {
         onBlur={handleBlur}
         error={touched.notes && Boolean(errors.notes)}
         helperText={touched.notes && errors.notes}
+        maxRows={3}
+        multiline
       />
     </Stack>
   );
