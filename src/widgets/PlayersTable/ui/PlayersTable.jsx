@@ -9,6 +9,7 @@ import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TablePagination from '@mui/material/TablePagination';
 import TableRow from '@mui/material/TableRow';
+import Typography from '@mui/material/Typography';
 import dayjs from 'dayjs';
 
 import { useGetPlayersQuery } from '@/entities/player';
@@ -32,9 +33,11 @@ function PlayersTable({ inputValue }) {
     { id: 'city', label: t('columns.city'), minWidth: 200 },
     { id: 'rank_category', label: t('columns.rankCategory'), minWidth: 150 },
     {
-      id: 'ukr_rating',
-      label: t('columns.ukr_rating'),
+      id: 'ukr_rate',
+      label: t('columns.ukr_rate'),
       minWidth: 150,
+      valueGetter: (value, row) =>
+        row.ukr_rates.length ? row.ukr_rates.at(-1).ukr_rate : null,
     },
     { id: 'club', label: t('columns.club'), minWidth: 200 },
   ];
@@ -51,7 +54,7 @@ function PlayersTable({ inputValue }) {
 
   if (isLoading) return t('loading');
   if (isError) return <div>{t('error')}</div>;
-
+  // console.log(players)
   const handleChangePage = (event, newPage) => {
     setPage(newPage);
   };
@@ -87,24 +90,38 @@ function PlayersTable({ inputValue }) {
             </TableRow>
           </TableHead>
           <TableBody>
-            {filteredAndSortedPlayers
-              .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-              .map((row) => (
-                <TableRow
-                  hover
-                  key={row.id}
-                  sx={{ cursor: 'pointer', textDecoration: 'none' }}
-                  onClick={() => navigate(`${row.id}`)}
-                >
-                  {columns.map((column) => (
-                    <TableCell key={column.id} align={column.align}>
-                      {(column.valueGetter
-                        ? column.valueGetter(row[column.id], row)
-                        : row[column.id]) || t('noData')}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))}
+            {filteredAndSortedPlayers.length ? (
+              filteredAndSortedPlayers
+                .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                .map((row) => (
+                  <TableRow
+                    hover
+                    key={row.id}
+                    sx={{ cursor: 'pointer', textDecoration: 'none' }}
+                    onClick={() => navigate(`${row.id}`)}
+                  >
+                    {columns.map((column) => (
+                      <TableCell key={column.id} align={column.align}>
+                        {(column.valueGetter
+                          ? column.valueGetter(row[column.id], row)
+                          : row[column.id]) || t('noData')}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))
+            ) : (
+              <TableRow>
+                <TableCell colSpan={columns.length}>
+                  <Typography
+                    variant="h6"
+                    sx={{ marginY: '0.4em' }}
+                    align="center"
+                  >
+                    {t('notFound')}
+                  </Typography>
+                </TableCell>
+              </TableRow>
+            )}
           </TableBody>
         </Table>
       </TableContainer>
@@ -116,6 +133,7 @@ function PlayersTable({ inputValue }) {
         page={page}
         onPageChange={handleChangePage}
         onRowsPerPageChange={handleChangeRowsPerPage}
+        labelRowsPerPage={t('rowsPerPage')}
       />
     </Paper>
   );

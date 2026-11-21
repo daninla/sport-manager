@@ -4,6 +4,7 @@ import enAuth from '../public/locales/en/auth.json';
 import enDashboard from '../public/locales/en/dashboard.json';
 import enHeader from '../public/locales/en/header.json';
 import enPlayerForm from '../public/locales/en/playerForm.json';
+import enPlayerPage from '../public/locales/en/playerPage.json';
 import enPlayers from '../public/locales/en/players.json';
 import enSidebar from '../public/locales/en/sidebar.json';
 import enTournamentFilters from '../public/locales/en/tournamentFilters.json';
@@ -15,6 +16,7 @@ import uaAuth from '../public/locales/ua/auth.json';
 import uaDashboard from '../public/locales/ua/dashboard.json';
 import uaHeader from '../public/locales/ua/header.json';
 import uaPlayerForm from '../public/locales/ua/playerForm.json';
+import uaPlayerPage from '../public/locales/ua/playerPage.json';
 import uaPlayers from '../public/locales/ua/players.json';
 import uaSidebar from '../public/locales/ua/sidebar.json';
 import uaTournamentFilters from '../public/locales/ua/tournamentFilters.json';
@@ -40,7 +42,8 @@ i18n
         tournamentFilters: enTournamentFilters,
         auth: enAuth,
         account: enAccount,
-        playerForm: enPlayerForm
+        playerForm: enPlayerForm,
+        playerPage: enPlayerPage,
       },
       ua: {
         dashboard: uaDashboard,
@@ -53,7 +56,8 @@ i18n
         tournamentFilters: uaTournamentFilters,
         auth: uaAuth,
         account: uaAccount,
-        playerForm: uaPlayerForm
+        playerForm: uaPlayerForm,
+        playerPage: uaPlayerPage,
       },
     },
     ns: [
@@ -61,6 +65,7 @@ i18n
       'header',
       'players',
       'playerForm',
+      'playerPage',
       'tournaments',
       'tournamentForm',
       'tournamentPage',

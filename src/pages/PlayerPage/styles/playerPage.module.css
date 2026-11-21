@@ -6,3 +6,7 @@
   height: 30em;
   object-fit: cover;
 }
+
+.notes-list {
+  list-style: none;
+}

@@ -7,12 +7,14 @@
   "addPlayer": "Додати гравця",
   "editPlayer": "Редагувати гравця",
   "playerTitle": "Гравець {{id}}",
+  "rowsPerPage": "Рядків на сторінку:",
+  "notFound": "Гравців не знайдено.",
   "columns": {
     "fullName": "Повне ім'я",
     "age": "Вік",
     "city": "Місто",
     "rankCategory": "Розряд",
-    "ukr_rating": "Український рейтинг",
+    "ukr_rate": "Український рейтинг",
     "worldRate": "Світовий рейтинг",
     "club": "Клуб",
     "notes": "Примітки"

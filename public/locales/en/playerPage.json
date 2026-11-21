@@ -1,0 +1,15 @@
+{
+  "loading": "Loading",
+  "error": "Error",
+  "editPlayer": "Edit player",
+  "age": "Age",
+  "sex": "Sex",
+  "city": "City",
+  "rankCategory": "Rank category",
+  "ukrRate": "Ukrainian rate",
+  "club": "Club",
+  "notes": "Notes",
+  "noHistory": "There is no rating history.",
+  "changesHistory": "History of rating changes",
+  "locale": "en"
+}
