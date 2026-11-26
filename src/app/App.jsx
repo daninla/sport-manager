@@ -6,11 +6,11 @@ import { PlayerForm } from '@/pages/PlayerForm';
 import { Players } from '@/pages/Players';
 import { Tournaments } from '@/pages/Tournaments';
 import { Account } from '../pages/Account';
+import { Login, Register } from '../pages/Auth';
 import { Club } from '../pages/Club';
 import { ClubAddPage } from '../pages/ClubAdd';
 import { ClubEditPage } from '../pages/ClubEdit';
 import { Clubs } from '../pages/Clubs';
-import { Login, Register } from '../pages/Auth';
 import GroupsPage from '../pages/Groups/GroupsPage';
 import { TournamentForm } from '../pages/TournamentForm';
 import TournamentPage from '../pages/TournamentPage';
@@ -24,6 +24,22 @@ function App() {
   return (
     <Routes>
       <Route path="/admin" element={<AdminAccess />} />
+      <Route
+        path="/admin/tournaments/add"
+        element={
+          <AdminAccess>
+            <TournamentForm returnTo="/admin?section=tournaments" />
+          </AdminAccess>
+        }
+      />
+      <Route
+        path="/admin/tournaments/:id/edit"
+        element={
+          <AdminAccess>
+            <TournamentForm returnTo="/admin?section=tournaments" />
+          </AdminAccess>
+        }
+      />
       <Route element={<AuthLayout />}>
         <Route path="/signin" element={<Login />} />
         <Route path="/signup" element={<Register />} />
@@ -40,6 +56,7 @@ function App() {
         </Route>
         <Route path="/tournaments" element={<Tournaments />} />
         <Route path="/tournaments/add" element={<TournamentForm />} />
+        <Route path="/tournaments/:id/edit" element={<TournamentForm />} />
         <Route path="/tournaments/:id/*" element={<TournamentPage />} />
         <Route path="/tournaments/:id/groups" element={<GroupsPage />} />
         <Route

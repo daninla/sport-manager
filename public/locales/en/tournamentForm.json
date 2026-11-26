@@ -43,5 +43,13 @@
     { "value": 3, "label": "Up to 3 parties" },
     { "value": 5, "label": "Up to 5 parties" },
     { "value": 7, "label": "Up to 7 parties" }
-  ]
+  ],
+  "editHeading": "Edit Tournament",
+  "tablesCount": "Available tables",
+  "ratingLimit": "Rating limit",
+  "gender": "Gender category",
+  "loading": "Loading tournament",
+  "loadError": "Could not load the tournament.",
+  "saveError": "Could not save the tournament. Please try again.",
+  "invalidStart": "Enter a valid start date and time."
 }

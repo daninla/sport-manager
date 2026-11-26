@@ -10,7 +10,7 @@ import {
   Typography,
 } from '@mui/material';
 
-export default function AdminAccess() {
+export default function AdminAccess({ children }) {
   const { data, error, isFetching, isLoading, refetch } =
     useGetAdminAccessQuery(undefined, { refetchOnMountOrArgChange: true });
 
@@ -22,7 +22,7 @@ export default function AdminAccess() {
     );
   }
 
-  if (!error && data?.allowed === true) return <AdminPage />;
+  if (!error && data?.allowed === true) return children ?? <AdminPage />;
 
   const signInRequired = error?.status === 401;
   const forbidden = error?.status === 403;

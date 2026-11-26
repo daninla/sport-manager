@@ -67,12 +67,33 @@ function UsersSection() {
 function TournamentsSection() {
   const query = useGetTournamentsQuery();
   return (
-    <AdminTable
-      label="Турниры"
-      columns={tournamentColumns}
-      query={query}
-      emptyMessage="Турниров пока нет."
-    />
+    <Box>
+      <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 2 }}>
+        <Button
+          component={Link}
+          to="/admin/tournaments/add"
+          variant="contained"
+        >
+          Создать турнир
+        </Button>
+      </Box>
+      <AdminTable
+        label="Турниры"
+        columns={tournamentColumns}
+        query={query}
+        emptyMessage="Турниров пока нет."
+        renderActions={(tournament) => (
+          <Button
+            component={Link}
+            to={`/admin/tournaments/${tournament.id}/edit`}
+            size="small"
+            aria-label={`Изменить турнир «${tournament.name}»`}
+          >
+            Изменить
+          </Button>
+        )}
+      />
+    </Box>
   );
 }
 

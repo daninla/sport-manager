@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import CancelIcon from '@mui/icons-material/Cancel';
 import SaveIcon from '@mui/icons-material/Save';
 import {
+  Alert,
   Autocomplete,
   Box,
   Button,
   Chip,
+  CircularProgress,
   Stack,
   TextField,
   Typography,
@@ -16,7 +18,12 @@ import {
 import { Field, Form, Formik } from 'formik';
 
 import { useGetPlayersQuery } from '@/entities/player/api/playerApi';
-import { useCreateTournamentMutation } from '@/entities/tournament';
+import { getPlayerDisplayName } from '@/entities/player/model/getPlayerDisplayName';
+import {
+  useCreateTournamentMutation,
+  useGetTournamentByIdQuery,
+  useUpdateTournamentMutation,
+} from '@/entities/tournament';
 
 import styles from './TournamentForm.module.css';
 
@@ -35,18 +42,101 @@ const initialValues = {
   pointsPerGame: 11,
   isRated: 'false',
   ratingCoefficient: 0,
-  status: 'draft',
+  status: 'Upcoming',
+  tablesCount: 1,
+  ratingLimit: 0,
+  gender: '',
 };
 
-function TournamentForm() {
+function TournamentForm({ returnTo = '/tournaments' }) {
+  const { id } = useParams();
+  const { t } = useTranslation('tournamentForm');
+  const query = useGetTournamentByIdQuery(id, { skip: !id });
+
+  if (id && (query.isLoading || (query.isFetching && !query.currentData))) {
+    return <CircularProgress aria-label={t('loading')} sx={{ m: 4 }} />;
+  }
+  if (id && (query.isError || !query.currentData)) {
+    return (
+      <Alert severity="error" sx={{ m: 3 }}>
+        {t('loadError')}
+      </Alert>
+    );
+  }
+  return (
+    <TournamentEditor
+      key={id ?? 'create'}
+      tournament={id ? query.currentData : undefined}
+      returnTo={returnTo}
+    />
+  );
+}
+
+function toLocalDateTime(value) {
+  if (!value) return { date: '', time: '' };
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return { date: '', time: '' };
+  const pad = (number) => String(number).padStart(2, '0');
+  return {
+    date: `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`,
+    time: `${pad(date.getHours())}:${pad(date.getMinutes())}`,
+  };
+}
+
+function getInitialValues(tournament) {
+  if (!tournament) return initialValues;
+  const start = toLocalDateTime(tournament.startsAt);
+  const end = toLocalDateTime(tournament.endsAt);
+  const competitionTypes = { Single: 'single', Double: 'double', Team: 'team' };
+  const formats = {
+    'Single Elimination': 'single_elimination',
+    'Double Elimination': 'double_elimination',
+    'Round Robin': 'round_robin',
+    'Swiss System': 'swiss_system',
+    'Mixed System': 'mixed_system',
+  };
+  return {
+    ...initialValues,
+    ...tournament,
+    date: start.date || tournament.date || '',
+    timeStart: start.time || tournament.timeStart || '',
+    timeEnd: end.time || tournament.timeEnd || '',
+    playersLimit: tournament.maxParticipants ?? initialValues.playersLimit,
+    tournamentType:
+      competitionTypes[tournament.competitionType] ??
+      tournament.competitionType ??
+      'single',
+    format:
+      formats[tournament.bracketFormat] ??
+      tournament.bracketFormat ??
+      'single_elimination',
+    gamesToWin:
+      tournament.bestOf ??
+      Number(String(tournament.matchFormat ?? '').match(/\d+/)?.[0] ?? 3),
+    isRated: String(tournament.isRated === true),
+    ratingCoefficient: tournament.ratingCoefficient ?? 0,
+    ratingLimit: tournament.ratingLimit ?? 0,
+    gender: tournament.gender ?? '',
+    tablesCount: tournament.tablesCount ?? tournament.tables ?? 1,
+    ageCategory: tournament.ageCategory ?? '',
+    location: tournament.location ?? '',
+  };
+}
+
+function TournamentEditor({ tournament, returnTo }) {
   const navigate = useNavigate();
   const { t } = useTranslation('tournamentForm');
   const { data: players = [], isLoading: isPlayersLoading } =
     useGetPlayersQuery();
-  const [selectedPlayers, setSelectedPlayers] = useState([]);
+  const [selectedPlayers, setSelectedPlayers] = useState(
+    () => tournament?.players ?? [],
+  );
   const [searchValue, setSearchValue] = useState('');
   const [createTournament, { isLoading: isTournamentCreating }] =
     useCreateTournamentMutation();
+  const [updateTournament, { isLoading: isTournamentUpdating }] =
+    useUpdateTournamentMutation();
+  const isSaving = isTournamentCreating || isTournamentUpdating;
 
   const ageCategories = t('ageCategories', { returnObjects: true });
   const competitionTypes = t('competitionTypes', { returnObjects: true });
@@ -57,12 +147,13 @@ function TournamentForm() {
     if (!value) return;
 
     const playerName =
-      typeof value === 'string' ? value.trim() : value.fullName?.trim();
+      typeof value === 'string' ? value.trim() : getPlayerDisplayName(value);
 
     if (!playerName) return;
 
     const matchedPlayer = players.find(
-      (player) => player.fullName.toLowerCase() === playerName.toLowerCase(),
+      (player) =>
+        getPlayerDisplayName(player).toLowerCase() === playerName.toLowerCase(),
     );
 
     if (!matchedPlayer) return;
@@ -82,70 +173,68 @@ function TournamentForm() {
     setSelectedPlayers((prev) => prev.filter((player) => player.id !== id));
   };
 
-  const mapCompetitionType = (type) => {
-    switch (type) {
-      case 'team':
-        return 'Team';
-      case 'double':
-        return 'Double';
-      case 'single':
-      default:
-        return 'Single';
-    }
-  };
-
-  const mapBracketFormat = (format) => {
-    switch (format) {
-      case 'round_robin':
-        return 'Round Robin';
-      case 'swiss':
-        return 'Swiss System';
-      case 'single_elimination':
-      default:
-        return 'Single Elimination';
-    }
-  };
-
-  const mapMatchFormat = (gamesToWin) => {
-    const games = Number(gamesToWin) || 3;
-    return `Best of ${games}`;
-  };
-
-  const handleSubmit = async (values) => {
-    if (selectedPlayers.length === 0) {
+  const handleSubmit = async (values, { setStatus }) => {
+    setStatus(undefined);
+    const playerIds = selectedPlayers.map((player) => String(player.id));
+    const startsAt = new Date(`${values.date}T${values.timeStart}`);
+    if (Number.isNaN(startsAt.getTime())) {
+      setStatus(t('invalidStart'));
       return;
     }
 
-    const playerIds = selectedPlayers.map((player) => String(player.id));
-
     const tournamentPayload = {
-      name: values.name,
+      ...tournament,
+      name: values.name.trim(),
       ageCategory: values.ageCategory,
-      date: values.date,
-      timeStart: values.timeStart,
-      timeEnd: values.timeEnd,
+      startsAt: startsAt.toISOString(),
       location: values.location,
+      tablesCount: Number(values.tablesCount),
       playerIds,
-      competitionType: mapCompetitionType(values.tournamentType),
-      bracketFormat: mapBracketFormat(values.format),
-      matchFormat: mapMatchFormat(values.gamesToWin),
-      pointsPerGame: Number(values.pointsPerGame) || 11,
-      maxParticipants: Number(values.playersLimit) || playerIds.length,
-      status: 'Upcoming',
+      competitionType: values.tournamentType,
+      bracketFormat: values.format,
+      bestOf: Number(values.gamesToWin),
+      pointsPerGame: Number(values.pointsPerGame),
+      maxParticipants: Number(values.playersLimit),
+      isRated: values.isRated === 'true',
+      ratingCoefficient: Number(values.ratingCoefficient),
+      ratingLimit: Number(values.ratingLimit),
+      gender: values.gender,
+      status: values.status,
     };
 
-    await createTournament(tournamentPayload).unwrap();
-
-    navigate('/tournaments');
+    try {
+      if (tournament) {
+        await updateTournament({
+          ...tournamentPayload,
+          id: tournament.id,
+        }).unwrap();
+      } else {
+        await createTournament(tournamentPayload).unwrap();
+      }
+      navigate(returnTo);
+    } catch {
+      setStatus(t('saveError'));
+    }
   };
 
-  const renderForm = ({ values }) => {
+  const renderForm = ({ values, status, isSubmitting }) => {
     return (
       <Form>
+        {status && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {status}
+          </Alert>
+        )}
         <Box className={styles['group-container']}>
           <Box className={styles['field-container']}>
             <label htmlFor="title">{t('name')}</label>
-            <Field type="text" name="name" id="title" placeholder={t('name')} />
+            <Field
+              type="text"
+              name="name"
+              id="title"
+              required
+              placeholder={t('name')}
+            />
           </Box>
 
           <Box className={styles['field-container']}>
@@ -163,7 +252,7 @@ function TournamentForm() {
         <Box className={styles['group-container']}>
           <Box className={styles['field-container']}>
             <label htmlFor="date">{t('date')}</label>
-            <Field type="date" name="date" id="date" />
+            <Field type="date" name="date" id="date" required />
           </Box>
 
           <Box className={styles['field-container']}>
@@ -180,7 +269,7 @@ function TournamentForm() {
         <Box className={styles['group-container']}>
           <Box className={styles['field-container']}>
             <label htmlFor="timeStart">{t('timeStart')}</label>
-            <Field type="time" name="timeStart" id="timeStart" />
+            <Field type="time" name="timeStart" id="timeStart" required />
           </Box>
 
           <Box className={styles['field-container']}>
@@ -216,7 +305,13 @@ function TournamentForm() {
         <Box className={styles['group-container']}>
           <Box className={styles['field-container']}>
             <label htmlFor="playersLimit">{t('playersLimit')}</label>
-            <Field type="number" name="playersLimit" id="playersLimit" />
+            <Field
+              type="number"
+              name="playersLimit"
+              id="playersLimit"
+              min="1"
+              required
+            />
           </Box>
 
           <Box className={styles['field-container']}>
@@ -234,7 +329,39 @@ function TournamentForm() {
         <Box className={styles['group-container']}>
           <Box className={styles['field-container']}>
             <label htmlFor="pointsPerGame">{t('pointsPerGame')}</label>
-            <Field type="number" name="pointsPerGame" id="pointsPerGame" />
+            <Field
+              type="number"
+              name="pointsPerGame"
+              id="pointsPerGame"
+              min="1"
+              required
+            />
+          </Box>
+          <Box className={styles['field-container']}>
+            <label htmlFor="tablesCount">{t('tablesCount')}</label>
+            <Field
+              type="number"
+              name="tablesCount"
+              id="tablesCount"
+              min="1"
+              required
+            />
+          </Box>
+        </Box>
+        <Box className={styles['group-container']}>
+          <Box className={styles['field-container']}>
+            <label htmlFor="ratingLimit">{t('ratingLimit')}</label>
+            <Field
+              type="number"
+              name="ratingLimit"
+              id="ratingLimit"
+              min="0"
+              required
+            />
+          </Box>
+          <Box className={styles['field-container']}>
+            <label htmlFor="gender">{t('gender')}</label>
+            <Field name="gender" id="gender" />
           </Box>
         </Box>
 
@@ -262,7 +389,7 @@ function TournamentForm() {
                 type="number"
                 name="ratingCoefficient"
                 id="ratingCoefficient"
-                step="0.1"
+                step="0.01"
               />
             </Box>
           )}
@@ -276,7 +403,9 @@ function TournamentForm() {
               freeSolo
               options={players}
               getOptionLabel={(option) =>
-                typeof option === 'string' ? option : option.fullName
+                typeof option === 'string'
+                  ? option
+                  : getPlayerDisplayName(option)
               }
               inputValue={searchValue}
               onInputChange={(event, newInputValue) => {
@@ -296,7 +425,7 @@ function TournamentForm() {
               {selectedPlayers.map((player) => (
                 <Chip
                   key={player.id}
-                  label={player.fullName}
+                  label={getPlayerDisplayName(player)}
                   onDelete={() => handleRemovePlayer(player.id)}
                 />
               ))}
@@ -311,7 +440,7 @@ function TournamentForm() {
             variant="contained"
             size="large"
             startIcon={<ArrowBackIcon />}
-            onClick={() => navigate(-1)}
+            onClick={() => navigate(returnTo)}
           >
             {t('return')}
           </Button>
@@ -332,7 +461,7 @@ function TournamentForm() {
             variant="contained"
             size="large"
             startIcon={<SaveIcon />}
-            disabled={isTournamentCreating || selectedPlayers.length === 0}
+            disabled={isSaving || isSubmitting}
           >
             {t('save')}
           </Button>
@@ -362,13 +491,16 @@ function TournamentForm() {
         }}
       >
         <Typography variant="h4" align="center" sx={{ mb: '30px' }}>
-          {t('heading')}
+          {t(tournament ? 'editHeading' : 'heading')}
         </Typography>
 
         <Formik
-          initialValues={initialValues}
+          initialValues={getInitialValues(tournament)}
           onSubmit={handleSubmit}
-          enableReinitialize
+          onReset={() => {
+            setSelectedPlayers(tournament?.players ?? []);
+            setSearchValue('');
+          }}
         >
           {renderForm}
         </Formik>

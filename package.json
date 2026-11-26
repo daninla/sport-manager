@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite --open",
     "server": "json-server db.json --port 5000",
-    "start": "concurrently \"npm run server\" \"npm run dev\"",
+    "start": "npm run dev",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"

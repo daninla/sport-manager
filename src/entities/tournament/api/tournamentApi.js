@@ -29,10 +29,10 @@ export const tournamentApi = baseApi.injectEndpoints({
     }),
 
     updateTournament: builder.mutation({
-      query: ({ id, ...patch }) => ({
-        url: `tournaments/${id}`,
-        method: 'PATCH',
-        body: patch,
+      query: ({ id, ...tournament }) => ({
+        url: `/tournaments/${id}`,
+        method: 'PUT',
+        body: tournament,
       }),
       invalidatesTags: (result, error, { id }) => [
         { type: 'Tournament', id },
