@@ -1,10 +1,11 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
-import { isMockApi } from '@/shared/config/apiConfig';
-
 export const groupApi = createApi({
   reducerPath: 'groupApi',
-  baseQuery: fetchBaseQuery({ baseUrl: 'http://localhost:5001/api' }),
+  baseQuery: fetchBaseQuery({
+    baseUrl: 'http://localhost:5001/api',
+    credentials: 'include',
+  }),
   tagTypes: ['Group', 'Groups', 'Player'],
   endpoints: (builder) => ({
     getGroupsByTournamentId: builder.query({

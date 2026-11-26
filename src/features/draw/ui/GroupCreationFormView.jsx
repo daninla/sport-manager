@@ -30,6 +30,7 @@ export const GroupCreationFormView = ({
   onSelectedPlayersChange,
   onRandomCreate,
   onEnableManualMode,
+  onCancelEdit,
 }) => (
   <Paper
     component="form"
@@ -59,7 +60,14 @@ export const GroupCreationFormView = ({
       value={capacity}
       onChange={onCapacityChange}
       slotProps={{
-        htmlInput: { min: 1, max: tournamentPlayers.length },
+        htmlInput: {
+          min: editingGroup ? 1 : 2,
+          max:
+            Math.max(
+              tournamentPlayers.length,
+              Number(editingGroup?.capacity) || 0,
+            ) || undefined,
+        },
       }}
       sx={{ mb: 2 }}
     />
@@ -109,26 +117,31 @@ export const GroupCreationFormView = ({
       </Alert>
     )}
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-      <Button
-        type="button"
-        variant="contained"
-        disabled={
-          Boolean(editingGroup) ||
-          isCreating ||
-          isCreatingRandom ||
-          capacity <= 2 ||
-          capacity > availablePlayers.length
-        }
-        onClick={onRandomCreate}
-      >
-        Создать все группы
-      </Button>
+      {!editingGroup && (
+        <Button
+          type="button"
+          variant="contained"
+          disabled={
+            isCreating ||
+            isCreatingRandom ||
+            capacity < 2 ||
+            capacity > availablePlayers.length
+          }
+          onClick={onRandomCreate}
+        >
+          Создать все группы
+        </Button>
+      )}
       {manualMode ? (
         <Button
           type="submit"
           variant="outlined"
           disabled={
-            isCreating || isUpdating || !name.trim() || !isPlayersCountValid
+            isCreating ||
+            isUpdating ||
+            (!editingGroup && capacity < 2) ||
+            !name.trim() ||
+            !isPlayersCountValid
           }
         >
           {isUpdating
@@ -147,6 +160,11 @@ export const GroupCreationFormView = ({
           onClick={onEnableManualMode}
         >
           Выбрать вручную
+        </Button>
+      )}
+      {editingGroup && (
+        <Button type="button" onClick={onCancelEdit} disabled={isUpdating}>
+          Отмена
         </Button>
       )}
     </Box>

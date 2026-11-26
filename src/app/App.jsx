@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 
+import AdminAccess from '@/pages/Admin/AdminAccess';
 import { Dashboard } from '@/pages/Dashboard';
 import { PlayerForm } from '@/pages/PlayerForm';
 import { Players } from '@/pages/Players';
@@ -22,6 +23,7 @@ import MainLayout from './layouts/MainLayout';
 function App() {
   return (
     <Routes>
+      <Route path="/admin" element={<AdminAccess />} />
       <Route element={<AuthLayout />}>
         <Route path="/signin" element={<Login />} />
         <Route path="/signup" element={<Register />} />

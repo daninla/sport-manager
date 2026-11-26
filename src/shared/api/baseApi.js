@@ -12,6 +12,7 @@ export const baseApi = createApi({
     'MatchesByTournament',
     'Tournament',
     'Player',
+    'User',
   ],
   endpoints: () => ({}),
 });

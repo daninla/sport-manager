@@ -2,6 +2,30 @@ import { baseApi } from '@/shared/api/baseApi';
 
 export const userApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
+    getUserDirectory: builder.query({
+      query: () => '/users',
+      transformResponse: (users) =>
+        users.map(
+          ({
+            id,
+            fullName,
+            firstName,
+            lastName,
+            first_name,
+            last_name,
+            city,
+            status,
+          }) => ({
+            id,
+            fullName,
+            firstName: firstName ?? first_name,
+            lastName: lastName ?? last_name,
+            city,
+            status,
+          }),
+        ),
+      providesTags: ['User'],
+    }),
     getUserByEmail: builder.query({
       query: (email) => `/users?email=${email}`,
       providesTags: ['User'],
@@ -30,6 +54,7 @@ export const userApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useGetUserDirectoryQuery,
   useLazyGetUserByEmailQuery,
   useGetUserWithoutClubQuery,
   useGetUsersByClubQuery,

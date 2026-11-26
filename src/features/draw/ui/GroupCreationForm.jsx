@@ -117,6 +117,7 @@ export const GroupCreationForm = ({
         setSelectedPlayers(players.slice(0, Number(capacity)));
       }}
       onRandomCreate={handleRandomCreate}
+      onCancelEdit={onCancelEdit}
       onEnableManualMode={() => setManualMode(true)}
     />
   );
