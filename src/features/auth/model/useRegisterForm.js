@@ -3,42 +3,27 @@ import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
-import {
-  useCreateUserMutation,
-  useLazyGetUserByEmailQuery,
-} from '@/entities/user/api/userApi';
+import { useRegistrationMutation } from '@/entities/user/api/userApi';
+import { setAccessToken } from '@/shared/lib/accessToken';
 
 function useRegisterForm() {
   const { t } = useTranslation('auth');
-  const [createUser] = useCreateUserMutation();
-  const [getUserByEmail] = useLazyGetUserByEmailQuery();
+  const [registration] = useRegistrationMutation();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const navigate = useNavigate();
 
-  const handleSignUp = ({ fullName, email, password }) => {
+  const handleSignUp = ({ firstName, lastName, email, password }) => {
     const signUpPromise = (async () => {
-      const users = await getUserByEmail(email).unwrap();
-      if (users.length > 0) {
-        throw new Error(t('busyEmail'));
-      }
-
-      const newUser = await createUser({
-        fullName,
-        photo: 'Unknown.png',
-        age: 0,
-        sex: '',
+      const newUser = await registration({
+        firstName,
+        lastName,
         email,
         password,
-        city: '',
-        status: '',
-        ukrRate: 0,
-        club: '',
-        notes: '',
-        role: 'player',
       }).unwrap();
 
-      localStorage.setItem('currentUser', JSON.stringify(newUser));
+      setAccessToken(newUser.accessToken);
+
       navigate('/account');
 
       return newUser;

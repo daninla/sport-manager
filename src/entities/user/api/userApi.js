@@ -2,38 +2,43 @@ import { baseApi } from '@/shared/api/baseApi';
 
 export const userApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getUserByEmail: builder.query({
-      query: (email) => `/users?email=${email}`,
-      providesTags: ['User'],
-    }),
-    getUserWithoutClub: builder.query({
-      query: () => `/users?club=None`,
-      providesTags: ['User'],
-    }),
-    getUsersByClub: builder.query({
-      query: (club) => `/users?club=${club}`,
-      providesTags: ['User'],
-    }),
-    createUser: builder.mutation({
-      query: (data) => ({ url: '/users', method: 'POST', body: data }),
-      invalidatesTags: ['User'],
-    }),
-    updateUser: builder.mutation({
-      query: ({ id, ...userData }) => ({
-        url: `/users/${id}`,
-        method: 'PUT',
-        body: userData,
+    registration: builder.mutation({
+      query: (data) => ({
+        url: '/user/registration',
+        method: 'POST',
+        body: data,
       }),
       invalidatesTags: ['User'],
+    }),
+    login: builder.mutation({
+      query: (data) => ({
+        url: '/user/login',
+        method: 'POST',
+        body: data,
+      }),
+      invalidatesTags: ['User'],
+    }),
+    me: builder.query({
+      query: () => `/user/me`,
+      providesTags: ['User'],
+    }),
+    logout: builder.mutation({
+      query: (data) => ({
+        url: '/user/logout',
+        method: 'POST',
+        body: data,
+      }),
     }),
   }),
 });
 
 export const {
-  useLazyGetUserByEmailQuery,
-  useGetUserWithoutClubQuery,
+  useRegistrationMutation,
+  useLoginMutation,
+  useMeQuery,
+  useLogoutMutation,
   useGetUsersByClubQuery,
-  useLazyGetUsersByClubQuery,
-  useCreateUserMutation,
+  useGetUserWithoutClubQuery,
   useUpdateUserMutation,
+  useLazyGetUsersByClubQuery
 } = userApi;

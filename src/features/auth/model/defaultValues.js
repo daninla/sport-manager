@@ -4,7 +4,8 @@ export const defaultValuesLogin = {
 };
 
 export const defaultValuesRegister = {
-  fullName: '',
+  firstName: '',
+  lastName: '',
   email: '',
   password: '',
   confirmPassword: '',

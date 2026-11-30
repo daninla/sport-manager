@@ -6,7 +6,8 @@ export const loginSchema = yup.object({
 });
 
 export const registerSchema = yup.object({
-  fullName: yup.string().required('reqiredFullName'),
+  firstName: yup.string().required('reqiredFirstName'),
+  lastName: yup.string().required('reqiredLastName'),
   email: yup.string().email('invalidEmail').required('requiredEmail'),
   password: yup.string().required('requiredPassword'),
   confirmPassword: yup

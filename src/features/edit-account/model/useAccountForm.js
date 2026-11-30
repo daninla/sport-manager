@@ -2,14 +2,11 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import {defaultValues} from './defaultValues';
-
-import { useUpdateUserMutation } from '../../../entities/user/api/userApi';
+import { defaultValues } from './defaultValues';
 
 function useAccountForm() {
   const { t } = useTranslation('account');
   const navigate = useNavigate();
-  const [updateUser] = useUpdateUserMutation();
 
   const [initialValues, setInitialValues] = useState(defaultValues);
   const [photoPreview, setPhotoPreview] = useState('');
@@ -33,20 +30,20 @@ function useAccountForm() {
     getUser();
   }, [navigate]);
 
-  const handleSubmit = (values, { resetForm }) => {
-    const updatePromise = (async () => {
-      const updatedUser = await updateUser(values).unwrap();
-      localStorage.setItem('currentUser', JSON.stringify(updatedUser));
-      resetForm({ values: { ...defaultValues, ...updatedUser } });
-      return updatedUser;
-    })();
+  // const handleSubmit = (values, { resetForm }) => {
+  //   const updatePromise = (async () => {
+  //     const updatedUser = await updateUser(values).unwrap();
+  //     localStorage.setItem('currentUser', JSON.stringify(updatedUser));
+  //     resetForm({ values: { ...defaultValues, ...updatedUser } });
+  //     return updatedUser;
+  //   })();
 
-    return toast.promise(updatePromise, {
-      loading: t('loading'),
-      success: t('success'),
-      error: (err) => `${t('error')}: ${err.message}`,
-    });
-  };
+  //   return toast.promise(updatePromise, {
+  //     loading: t('loading'),
+  //     success: t('success'),
+  //     error: (err) => `${t('error')}: ${err.message}`,
+  //   });
+  // };
 
   const handlePhotoChange = (event, setFieldValue) => {
     const file = event.target.files?.[0];
@@ -78,7 +75,7 @@ function useAccountForm() {
   //   fileReader.readAsDataURL(file);
   // };
 
-  return { t, initialValues, photoPreview, handleSubmit, handlePhotoChange };
+  return { t, initialValues, photoPreview, handlePhotoChange };
 }
 
 export default useAccountForm;

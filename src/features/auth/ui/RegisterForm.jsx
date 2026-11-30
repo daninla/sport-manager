@@ -40,16 +40,39 @@ function RegisterForm() {
           <Box>
             <TextField
               fullWidth
-              label={t('fullName')}
+              label={t('firstName')}
               variant="outlined"
-              name="fullName"
-              value={values.fullName}
+              name="firstName"
+              value={values.firstName}
               onChange={handleChange}
               onBlur={handleBlur}
-              error={Boolean(touched.fullName && errors.fullName)}
+              error={Boolean(touched.firstName && errors.firstName)}
             />
             <ErrorMessage
-              name="fullName"
+              name="firstName"
+              render={(message) => (
+                <FormHelperText
+                  error
+                  sx={{ mt: 0.75, mx: 1, fontSize: '0.8rem', fontWeight: 500 }}
+                >
+                  {t(message)}
+                </FormHelperText>
+              )}
+            />
+          </Box>
+          <Box>
+            <TextField
+              fullWidth
+              label={t('lastName')}
+              variant="outlined"
+              name="lastName"
+              value={values.lastName}
+              onChange={handleChange}
+              onBlur={handleBlur}
+              error={Boolean(touched.lastName && errors.lastName)}
+            />
+            <ErrorMessage
+              name="lastName"
               render={(message) => (
                 <FormHelperText
                   error

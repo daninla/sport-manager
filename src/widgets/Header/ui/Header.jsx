@@ -22,15 +22,31 @@ import {
   Typography,
 } from '@mui/material';
 
+import { useLogoutMutation, useMeQuery } from '../../../entities/user';
+import {
+  getAccessToken,
+  removeAccessToken,
+  subscribeToAccessToken,
+} from '../../../shared/lib/accessToken';
+
 import SwitchLng from '../../../features/switch-lng/ui/SwitchLng';
 
 function Header() {
   const navigate = useNavigate();
   const { t } = useTranslation('header');
+  const [logout] = useLogoutMutation();
+  const [accessToken, setAccessTokenState] = useState(getAccessToken);
   const [anchorEl, setAnchorEl] = useState(null);
-  const [user, setUser] = useState(null);
+  const { data: user, isLoading } = useMeQuery(undefined, {
+    skip: !accessToken,
+  });
 
   const isMenuOpen = Boolean(anchorEl);
+
+  useEffect(
+    () => subscribeToAccessToken(() => setAccessTokenState(getAccessToken())),
+    [],
+  );
 
   const handleMenuOpen = (event) => {
     setAnchorEl(event.currentTarget);
@@ -40,23 +56,11 @@ function Header() {
     setAnchorEl(null);
   };
 
-  const handleLogOut = () => {
-    localStorage.removeItem('currentUser');
-    setUser(null);
-    navigate('/');
+  const handleLogOut = async () => {
+    await logout();
+    removeAccessToken();
+    navigate('/signin');
   };
-
-  useEffect(() => {
-    const loadUser = () => {
-      const currentUser = localStorage.getItem('currentUser');
-      if (currentUser) {
-        setUser(JSON.parse(currentUser));
-      } else {
-        setUser(null);
-      }
-    };
-    loadUser();
-  }, []);
 
   return (
     <AppBar
@@ -97,7 +101,7 @@ function Header() {
 
           <Box sx={{ flexGrow: 1 }} />
 
-          {user ? (
+          {accessToken && user ? (
             <>
               {/* Desktop actions */}
               <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: '10px' }}>
@@ -114,6 +118,7 @@ function Header() {
                 </IconButton>
 
                 <Button
+                  aria-label={`${user.firstName} ${user.lastName}`}
                   sx={{
                     width: '40px',
                     height: '40px',
@@ -121,18 +126,11 @@ function Header() {
                     padding: 0,
                     borderRadius: '50%',
                     overflow: 'hidden',
+                    color: 'white',
                   }}
-                  onClick={() => navigate("/account")}
+                  onClick={() => navigate('/account')}
                 >
-                  <Box
-                    component="img"
-                    sx={{
-                      width: '100%',
-                      height: '100%',
-                    }}
-                    src={`/images/${user.photo}`}
-                    alt={user.fullName}
-                  />
+                  <AccountCircle sx={{ fontSize: 36 }} />
                 </Button>
 
                 <IconButton color="inherit" onClick={handleLogOut}>
@@ -170,7 +168,7 @@ function Header() {
                 </MenuItem>
               </Menu>
             </>
-          ) : (
+          ) : !isLoading ? (
             <Button
               variant="contained"
               sx={{
@@ -184,7 +182,7 @@ function Header() {
             >
               {t('signIn')}
             </Button>
-          )}
+          ) : null}
           <SwitchLng />
         </Toolbar>
       </Container>

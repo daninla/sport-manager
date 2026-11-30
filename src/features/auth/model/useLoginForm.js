@@ -3,27 +3,20 @@ import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
-import { useLazyGetUserByEmailQuery } from '../../../entities/user/api/userApi';
+import { useLoginMutation } from '../../../entities/user/api/userApi';
+import { setAccessToken } from '../../../shared/lib/accessToken';
 
 function useLoginForm() {
   const { t } = useTranslation('auth');
-  const [getUserByEmail] = useLazyGetUserByEmailQuery();
+  const [login] = useLoginMutation();
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
 
-  const handleSignIn = ({ email, password }) => {
+  const handleSignIn = (values) => {
     const signInPromise = (async () => {
-      const users = await getUserByEmail(email).unwrap();
-      const [user] = users;
-      if (!user) {
-        throw new Error(t('notFoundEmail'));
-      }
+      const user = await login(values).unwrap();
 
-      if (user.password !== password) {
-        throw new Error(t('invalidPass'));
-      }
-
-      localStorage.setItem('currentUser', JSON.stringify(user));
+      setAccessToken(user.accessToken);
       navigate('/');
 
       return user;
